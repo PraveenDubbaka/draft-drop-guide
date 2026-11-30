@@ -1920,14 +1920,13 @@ yearSourceProviders: yearFields.yearSourceProviders,
  {periodTypeOptions.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
  </SelectContent>
  </Select>
- {isFyoRolled && <p className="mt-1 text-xs text-muted-foreground">Locked until all three years are full years.</p>}
  </div>
  </div>
  {/* Year rows */}
  {[
  { label: "Current Year", required: true, start: currentYearStart, setStart: handleCurrentYearStartChange, end: currentYearEnd, setEnd: handleCurrentYearEndChange, disabled: isFyoRolled, note: "" },
- { label: "Prior Year 1", required: false, start: fooDerived ? "" : priorYear1Start, setStart: setPriorYear1Start, end: fooDerived ? "" : priorYear1End, setEnd: setPriorYear1End, disabled: isFullYearPeriod || fooDerived || isFyoRolled, note: fooDerived ? "No data for this period" : isFullYearPeriod ? "Auto-derived from Current Year dates" : "" },
- { label: "Prior Year 2", required: false, start: fooDerived || rfPy2NoData ? "" : priorYear2Start, setStart: setPriorYear2Start, end: fooDerived || rfPy2NoData ? "" : priorYear2End, setEnd: setPriorYear2End, disabled: isFullYearPeriod || fooDerived || rfPy2NoData || isFyoRolled, note: fooDerived || rfPy2NoData ? "No data for this period" : isFullYearPeriod ? "Auto-derived from Current Year dates" : "" },
+ { label: "Prior Year 1", required: false, start: fooDerived ? "" : priorYear1Start, setStart: setPriorYear1Start, end: fooDerived ? "" : priorYear1End, setEnd: setPriorYear1End, disabled: isFullYearPeriod || fooDerived || isFyoRolled, note: fooDerived ? "No data for this period" : "" },
+ { label: "Prior Year 2", required: false, start: fooDerived || rfPy2NoData ? "" : priorYear2Start, setStart: setPriorYear2Start, end: fooDerived || rfPy2NoData ? "" : priorYear2End, setEnd: setPriorYear2End, disabled: isFullYearPeriod || fooDerived || rfPy2NoData || isFyoRolled, note: fooDerived || rfPy2NoData ? "No data for this period" : "" },
  ].filter((_, i) => !(fooDerived && i > 0) && !(rfPy2NoData && i === 2) && !(isFyoRolled && i >= fyoChain)).map((row, i) => {
   const noData = (fooDerived && i > 0) || (rfPy2NoData && i === 2);
   const locked = isRollForwardSource && i > 0 && !noData;
