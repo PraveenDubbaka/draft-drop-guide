@@ -10,3 +10,4 @@
 - Engagement Connectors derive qbo/xero/sage50 from the live client connection and persist only other connector IDs; one shared derivation keeps Tools, worksheets, and the read-only accounting rows in sync.
 - Client source provider and connection-key lookups share an exact-name, legacy-alias, then unique bidirectional partial-name resolver so abbreviated engagement names cannot disagree across pages or select ambiguous clients.
 - Dashboard and Engagements use `isEngagementSourceDisconnected` in clientSource for saved-source badge status so their connection warnings cannot diverge.
+- Source-change impact copy (switch sentence, impact rows and badges) lives in `src/lib/sourceChangeImpact.tsx` and is shared by Edit Engagement's delete card and the Trial Balance reimport dialog — so both lists stay identical.

@@ -2,14 +2,15 @@ import { useState, useRef, useEffect } from "react";
 import { savedYearSources } from "@/lib/yearSourceSave";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { useEngagements } from "@/store/EngagementsContext";
-import { type EngagementMeta, EngagementRecord, setEngagementMeta, getEngagementMeta, loadEngagements } from "@/store/engagementsStore";
+import { type EngagementMeta, EngagementRecord, setEngagementMeta, getEngagementMeta, loadEngagements, SEED_ENGAGEMENTS } from "@/store/engagementsStore";
 import { toast } from "sonner";
 import intuitQuickbooksLogo from "@/assets/intuit-quickbooks-logo.svg";
 import xeroLogo from "@/assets/xero-logo-full.svg";
 import { clientsData as appClientsData } from "@/data/clientsData";
 import { getClientSourceIntegration, sourceLabel, getClientConnectionState, getClientConnectionId, isConnectionChanged, rowProvider, CLIENT_CONNECTION_EVENT, type AccountingProvider } from "@/lib/clientSource";
 import { accountingProviders } from "@/lib/accountingProviders";
-import { isFutureYearEnd } from "@/lib/tbYearData";
+import { isFutureYearEnd, readUploadedYears, tbYearHasData } from "@/lib/tbYearData";
+import { impactRows, SwitchSentence, type YearSwitch } from "@/lib/sourceChangeImpact";
 import { SourceConnectionModal } from "@/components/SourceConnectionModal";
 import { ArrowLeft, Briefcase, Calendar, Users, ChevronDown, Plus, Pencil, Trash2, Search, ExternalLink, X, Building2, Settings2, Check, UserPlus, Link2, AlertTriangle, Info, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -1409,7 +1410,33 @@ const [ackText, setAckText] = useState("");
    // Edit: date-only changes offer keep/reset choices before saving.
    const yearEndChanged = isEditMode && (toMmDdYyyy(currentYearEnd) ?? currentYearEnd) !== initialCyEnd;
    const isCyToCsv = [0, 1, 2].some(i => yearChangeKind(i) !== null) || (isEditMode && hasSelectedActiveConnection && !!editingMeta?.sourceProvider && editingMeta.sourceProvider !== clientSourceIntegration);
-   const showDeleteBlock = isCyToCsv;
+   // Per-year switches (old → new source) and whether that year had data loaded before the change
+   const YEAR_KEYS = ["cy", "py1", "py2"] as const;
+   const uploadedYearsMap = readUploadedYears(routeEngagementId);
+   const isSeededEngagement = !!routeEngagementId && SEED_ENGAGEMENTS.some(s => s.id === routeEngagementId);
+   const origSourceLabel = (i: number): string => {
+     const o = originalYearSources[i];
+     if (o === "locked") { const k = lockedYearSource(i === 1 ? "py1" : "py2"); return k === "csv" || k === "nodata" ? "CSV" : sourceLabel(k); }
+     return o?.startsWith("source:") && o !== "source:none" ? sourceLabel(rowProvider(o) as AccountingProvider) : "CSV";
+   };
+   const currSourceLabel = (i: number): string => {
+     const c = yearSources[i];
+     if (c === "locked") return priorYearsToCsv ? "CSV" : origSourceLabel(i);
+     if (isSourceLockedStub) return "CSV";
+     return c?.startsWith("source:") && c !== "source:none" ? sourceLabel(rowProvider(c) as AccountingProvider) : "CSV";
+   };
+   const yearHadData = (i: number): boolean => {
+     const o = originalYearSources[i];
+     const wasSource = (o?.startsWith("source:") && o !== "source:none") || (o === "locked" && origSourceLabel(i) !== "CSV");
+     return tbYearHasData({ isSeeded: isSeededEngagement, isSource: !!wasSource, uploaded: uploadedYearsMap[YEAR_KEYS[i]] });
+   };
+   let changedYearIdx = [0, 1, 2].filter(i => yearChangeKind(i) !== null);
+   if (isCyToCsv && changedYearIdx.length === 0) changedYearIdx = visibleYearIdx.filter(i => originalYearSources[i]?.startsWith("source:"));
+   const yearSwitches: YearSwitch[] = changedYearIdx.map(i => ({ year: YEAR_LABELS[i], from: origSourceLabel(i), to: isCyToCsv && yearChangeKind(i) === null && activeProvider ? sourceLabel(activeProvider) : currSourceLabel(i) }));
+   const impactedYearIdx = changedYearIdx.filter(yearHadData);
+   const showDeleteBlock = isCyToCsv && impactedYearIdx.length > 0;
+   const showNoImpactNote = isCyToCsv && !showDeleteBlock && yearSwitches.length > 0;
+   const deleteRows = impactRows(impactedYearIdx.map(i => YEAR_LABELS[i]));
    const [showUpdateWarning, setShowUpdateWarning] = useState(false);
    const savedVisibleSources = visibleYearIdx.map(i => {
      const key = (["cy", "py1", "py2"] as const)[i];
@@ -2002,12 +2029,6 @@ yearSourceProviders: yearFields.yearSourceProviders,
 {/* Contextual messages below year rows */}
 {isSourceLockedStub ? (
  <>
- {clientHasSourceConnection && (
- <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
-  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-  <span className="text-sm text-amber-800 dark:text-amber-200">Data will not be pulled from source for stub periods.</span>
- </div>
- )}
  {switchToCsvMessage}
  </>
 ) : (
@@ -2027,7 +2048,7 @@ yearSourceProviders: yearFields.yearSourceProviders,
     <span className="text-sm text-red-800 dark:text-red-200">Your client's source connection has changed.</span>
    </div>
   )}
-  {showSwitchToSourceMessage && (
+  {showSwitchToSourceMessage && !showDeleteBlock && (
    <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
     <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
     <span className="text-sm text-amber-800 dark:text-amber-200">{`Years switched to ${sourceLabel(activeProvider as AccountingProvider)} will have their CSV trial balance data replaced with data pulled from ${sourceLabel(activeProvider as AccountingProvider)}.`}</span>
@@ -2035,6 +2056,12 @@ yearSourceProviders: yearFields.yearSourceProviders,
   )}
  </>
 )}
+ {showNoImpactNote && (
+  <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
+   <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+   <span className="text-sm text-amber-800 dark:text-amber-200"><SwitchSentence switches={yearSwitches} suffix=". No existing data is affected." /></span>
+  </div>
+ )}
  {cyIsFutureYearEnd && (
   <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-blue-200 bg-blue-50 dark:bg-blue-950/30 px-3 py-2">
    <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
@@ -2053,24 +2080,19 @@ yearSourceProviders: yearFields.yearSourceProviders,
    <AlertTriangle className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
    <div className="min-w-0 flex-1">
     <p className="text-base font-bold leading-snug text-red-700 dark:text-red-300">This action cannot be undone</p>
-    <p className="mt-1 text-sm text-red-900 dark:text-red-200">{isSourceLockedStub ? "This action is triggered because you changed the period type to Partial Year, which uses CSV only. It applies only to the years whose data source changed." : "This action is triggered because you changed one of the data source dropdowns above. It applies only to the years whose data source you changed."}</p>
+    <p className="mt-1 text-sm text-red-900 dark:text-red-200"><SwitchSentence switches={yearSwitches.filter(sw => impactedYearIdx.some(k => YEAR_LABELS[k] === sw.year))} suffix=". The following impacts could be possible:" /></p>
    </div>
   </div>
   <div className="px-5 py-2">
-   {[
-    { text: "Already posted adjusting entries\n", tag: "Deleted" },
-    { text: "Manually added new accounts", tag: "Deleted" },
-    { text: "Issues, comments and requests raised till date\u00a0for the current year", tag: "Deleted" },
-    { text: "Documents added till date will be moved to a temporary folder", tag: "Moved" },
-    { text: "Workbook changes (RHS name changes, grouping, schedules) and FS header/footer", tag: "Deleted" },
-   ].map((row, index, rows) => (
+   {deleteRows.map((row, index, rows) => (
     <div key={row.text} className={`flex items-start gap-4 py-3 ${index < rows.length - 1 ? "border-b border-gray-100 dark:border-gray-800" : ""}`}>
      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-200">{index + 1}</span>
      <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
        <span className="text-sm text-foreground">{row.text}</span>
-       <Badge variant={row.tag === "Deleted" ? "destructive" : row.tag === "Stays as is" ? "success" : "info"}>{row.tag}</Badge>
+       <Badge variant={row.variant}>{row.tag}</Badge>
       </div>
+      {row.note && <p className="mt-0.5 text-xs text-muted-foreground">{row.note}</p>}
      </div>
     </div>
    ))}

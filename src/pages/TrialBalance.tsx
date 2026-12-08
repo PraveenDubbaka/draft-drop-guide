@@ -26,6 +26,7 @@ import {
 import { StyledCard } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getEngagementMeta, setEngagementMeta, SEED_ENGAGEMENTS } from "@/store/engagementsStore";
+import { impactRows } from "@/lib/sourceChangeImpact";
 import { isYearOnProvider, isFutureYearEnd as isFutureDate, parseDateOnly, todayMdY, readUploadedYears, tbYearHasData, TB_UPLOADED_KEY, type TbYear } from "@/lib/tbYearData";
 import { sourceLabel, getClientSourceIntegration as getClientSourceIntegrationSafe, VISIBLE_ENGAGEMENT_IDS, type ClientSourceIntegration } from "@/lib/clientSource";
 import xeroLogoFull from "@/assets/xero-logo-full.svg";
@@ -1311,13 +1312,7 @@ function ReimportWarningModal({ open, onOpenChange, yearLabels, onProceed }: {
 }) {
  const [confirmText, setConfirmText] = useState("");
  useEffect(() => { if (open) setConfirmText(""); }, [open]);
- const items = [
-  { text: "Already posted adjusting entries will be deleted", status: "Deleted", variant: "destructive" as const },
-  { text: "Manually added new accounts will be deleted", status: "Deleted", variant: "destructive" as const },
-  { text: "Issues, comments and requests for the current year will be deleted", status: "Deleted", variant: "destructive" as const },
-  { text: "Documents will be moved to a temporary folder", status: "Moved", variant: "info" as const },
-  { text: "Workbook changes (RHS name changes, grouping, schedules) and FS header/footer", status: "Deleted", variant: "destructive" as const },
- ];
+ const items = impactRows(yearLabels);
  return (
   <Dialog open={open} onOpenChange={onOpenChange}>
    <DialogContent className="max-w-md bg-background">
@@ -1329,11 +1324,12 @@ function ReimportWarningModal({ open, onOpenChange, yearLabels, onProceed }: {
      <DialogDescription className="text-xs text-muted-foreground">Re-importing: {yearLabels.join(", ")}</DialogDescription>
     </div>
      <div className="rounded-[10px] border border-border px-3.5 py-1">
-     {items.map(({ text, status, variant }, i) => (
+     {items.map(({ text, note, tag: status, variant }, i) => (
       <div key={text} className={`flex items-start gap-3 py-2.5 ${i < items.length - 1 ? "border-b border-gray-100 dark:border-gray-800" : ""}`}>
        <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-gray-100 text-[11px] font-semibold text-gray-700 dark:bg-gray-800 dark:text-gray-200">{i + 1}</span>
        <div className="min-w-0 flex-1">
         <span className="text-sm text-foreground">{text}</span>
+        {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
        </div>
        <Badge variant={variant} className="mt-0.5 shrink-0">{status}</Badge>
       </div>
