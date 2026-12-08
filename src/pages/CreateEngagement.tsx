@@ -2029,11 +2029,11 @@ yearSourceProviders: yearFields.yearSourceProviders,
 {/* Contextual messages below year rows */}
 {isSourceLockedStub ? (
  <>
- {switchToCsvMessage}
+ {!showDeleteBlock && !showNoImpactNote && switchToCsvMessage}
  </>
 ) : (
  <>
-  {!showMismatchWarning && clientHasSourceConnection && !isSourceToCsvSwitch && yearSourceMix.csv > 0 && !isSourceLockedStub && !isFooPeriod && !showSwitchToCsvMessage && !showSwitchToSourceMessage && (
+  {!showMismatchWarning && clientHasSourceConnection && !isSourceToCsvSwitch && yearSourceMix.csv > 0 && yearSourceMix.src > 0 && !anyRowDisconnected && !isExternallyDisconnected && !showDeleteBlock && !showNoImpactNote && !isSourceLockedStub && !isFooPeriod && !showSwitchToCsvMessage && !showSwitchToSourceMessage && (
    <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
     <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
     <span className="text-sm text-amber-800 dark:text-amber-200">
@@ -2041,14 +2041,14 @@ yearSourceProviders: yearFields.yearSourceProviders,
     </span>
    </div>
   )}
-  {switchToCsvMessage}
+  {!showDeleteBlock && !showNoImpactNote && switchToCsvMessage}
   {((showMismatchWarning && originalCyProvider) || (!showMismatchWarning && anyRowDisconnected)) && (
    <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-red-300 bg-red-50 dark:bg-red-950/30 px-3 py-2">
     <XCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
     <span className="text-sm text-red-800 dark:text-red-200">Your client's source connection has changed.</span>
    </div>
   )}
-  {showSwitchToSourceMessage && !showDeleteBlock && (
+  {showSwitchToSourceMessage && !showDeleteBlock && !showNoImpactNote && (
    <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
     <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
     <span className="text-sm text-amber-800 dark:text-amber-200">{`Years switched to ${sourceLabel(activeProvider as AccountingProvider)} will have their CSV trial balance data replaced with data pulled from ${sourceLabel(activeProvider as AccountingProvider)}.`}</span>
