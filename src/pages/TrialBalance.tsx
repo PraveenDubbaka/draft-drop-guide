@@ -982,8 +982,8 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  </TooltipContent>
  )}
  </Tooltip>
- <PopoverContent align="end" className="w-56 p-3 z-[100]">
- <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Refresh</p>
+ <PopoverContent align="end" className="min-w-56 w-auto p-3 z-[100]">
+ <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">Select periods</p>
  <div className="space-y-2">
  {([
  { id: "cy", label: "Current Year", idx: 0 },

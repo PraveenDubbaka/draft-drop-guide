@@ -2002,10 +2002,12 @@ yearSourceProviders: yearFields.yearSourceProviders,
 {/* Contextual messages below year rows */}
 {isSourceLockedStub ? (
  <>
+ {clientHasSourceConnection && (
  <div className="mt-3 flex items-start gap-2 rounded-[10px] border border-amber-300 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
   <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
   <span className="text-sm text-amber-800 dark:text-amber-200">Data will not be pulled from source for stub periods.</span>
  </div>
+ )}
  {switchToCsvMessage}
  </>
 ) : (
