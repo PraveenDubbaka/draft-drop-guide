@@ -10,7 +10,7 @@ import { clientsData as appClientsData } from "@/data/clientsData";
 import { getClientSourceIntegration, sourceLabel, getClientConnectionState, getClientConnectionId, isConnectionChanged, rowProvider, CLIENT_CONNECTION_EVENT, type AccountingProvider } from "@/lib/clientSource";
 import { accountingProviders } from "@/lib/accountingProviders";
 import { isFutureYearEnd, readUploadedYears, tbYearHasData } from "@/lib/tbYearData";
-import { impactRows, SwitchSentence, type YearSwitch } from "@/lib/sourceChangeImpact";
+import { impactRows, SOURCE_CHANGE_NOTICE, SwitchSentence, type YearSwitch } from "@/lib/sourceChangeImpact";
 import { SourceConnectionModal } from "@/components/SourceConnectionModal";
 import { ArrowLeft, Briefcase, Calendar, Users, ChevronDown, Plus, Pencil, Trash2, Search, ExternalLink, X, Building2, Settings2, Check, UserPlus, Link2, AlertTriangle, Info, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -2080,7 +2080,7 @@ yearSourceProviders: yearFields.yearSourceProviders,
    <AlertTriangle className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
    <div className="min-w-0 flex-1">
     <p className="text-base font-bold leading-snug text-red-700 dark:text-red-300">This action cannot be undone</p>
-    <p className="mt-1 text-sm text-red-900 dark:text-red-200"><SwitchSentence switches={yearSwitches.filter(sw => impactedYearIdx.some(k => YEAR_LABELS[k] === sw.year))} suffix=". The following impacts could be possible:" /></p>
+    <p className="mt-1 text-sm text-red-900 dark:text-red-200">{SOURCE_CHANGE_NOTICE}</p>
    </div>
   </div>
   <div className="px-5 py-2">

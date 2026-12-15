@@ -1,5 +1,8 @@
 import { Fragment } from "react";
 
+/** Generic sentence under the Edit Engagement delete card title (replaces the per-year switch sentence). */
+export const SOURCE_CHANGE_NOTICE = "Data source/dates have been edited on this engagement, which may lead to the following impacts:";
+
 export type YearSwitch = { year: string; from: string; to: string };
 export type ImpactRow = { text: string; note?: string; tag: string; variant: "destructive" | "info" | "warning" };
 
