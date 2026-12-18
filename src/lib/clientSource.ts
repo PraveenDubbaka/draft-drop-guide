@@ -11,6 +11,9 @@ const DEMO_DATA_SOURCES: Readonly<Record<string, "csv" | "source">> = {
   "COM-FYO-RF-Dec312025": "source",
   "COM-QB-Dec312026": "source",
   "COM-MRD-Dec312025": "source",
+  "COM-SRC-NODATA-Dec312025": "source",
+  "COM-CSV-NODATA-Dec312025": "csv",
+  "COM-CY-NODATA-Dec312025": "source",
 };
 
 /** Demo: clients whose current connection was re-made outside the engagement (same provider, new connection id). */

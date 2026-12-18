@@ -45,6 +45,7 @@ export const clientsData: Client[] = [
  cellPhone: '+1 (416) 555-0289',
  engagements: [
  { id: 'COM-CHE-Dec252024', type: 'Compilation (COM)', periodEnd: 'Dec 25, 2024', status: 'New', dateCreated: 'Jan 16, 2026 08:20 AM' },
+ { id: 'COM-CSV-NODATA-Dec312025', type: 'Compilation (COM)', periodEnd: 'Dec 31, 2025', status: 'New', dateCreated: 'Jan 17, 2026 09:00 AM' },
  ],
  },
  {
@@ -338,6 +339,8 @@ export const clientsData: Client[] = [
  businessPhone: '(310) 555-0188',
  cellPhone: null,
   engagements: [
+ { id: 'COM-SRC-NODATA-Dec312025', type: 'Compilation (COM)', periodEnd: 'Dec 31, 2025', status: 'New', dateCreated: 'Jan 18, 2026 09:00 AM' },
+ { id: 'COM-CY-NODATA-Dec312025', type: 'Compilation (COM)', periodEnd: 'Dec 31, 2025', status: 'In Progress', dateCreated: 'Jan 16, 2026 09:00 AM' },
   { id: 'AUD-US-Dec312024', type: 'Audit (AUD)', periodEnd: 'Dec 31, 2024', status: 'In Progress', dateCreated: 'Jan 20, 2025 08:00 AM' },
   { id: 'COM-HF-Dec312024', type: 'Compilation (COM)', periodEnd: 'Dec 31, 2024', status: 'In Progress', dateCreated: 'Jan 22, 2026 08:00 AM' },
   { id: 'AUD-HF-Dec312023', type: 'Audit (AUD)', periodEnd: 'Dec 31, 2023', status: 'Completed', dateCreated: 'Jan 15, 2024 09:00 AM' },

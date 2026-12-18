@@ -19,6 +19,10 @@ export const SEED_ENGAGEMENTS: EngagementRecord[] = [
   { id: "COM-FYO-RF-Dec312025", client: "Harbor Freight Logistics LLC", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "View Assignees", status: "In Progress", statusVariant: "inProgress", hasRF: true, dateCreated: "Jan 12, 2026 09:00 AM", firstYearAudit: false },
   { id: "COM-QB-Dec312026", client: "Harbor Freight Logistics LLC", type: "Compilation (COM)", yearEnd: "Dec 31, 2026", team: "View Assignees", status: "In Progress", statusVariant: "inProgress", hasRF: false, dateCreated: "Jan 14, 2026 09:00 AM", firstYearAudit: false },
   { id: "COM-MRD-Dec312025", client: "Maple Ridge Dental Corp.", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "View Assignees", status: "In Progress", statusVariant: "inProgress", hasRF: false, dateCreated: "Jan 15, 2026 09:00 AM", firstYearAudit: false },
+  // No-data demos (TB scenarios): source returned nothing / CSV not yet uploaded / CY source empty with PY CSV data
+  { id: "COM-SRC-NODATA-Dec312025", client: "Harbor Freight Logistics LLC", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "View Assignees", status: "New", statusVariant: "new", hasRF: false, dateCreated: "Jan 18, 2026 09:00 AM", firstYearAudit: false },
+  { id: "COM-CSV-NODATA-Dec312025", client: "Cedar Point Logistics", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "View Assignees", status: "New", statusVariant: "new", hasRF: false, dateCreated: "Jan 17, 2026 09:00 AM", firstYearAudit: false },
+  { id: "COM-CY-NODATA-Dec312025", client: "Harbor Freight Logistics LLC", type: "Compilation (COM)", yearEnd: "Dec 31, 2025", team: "View Assignees", status: "In Progress", statusVariant: "inProgress", hasRF: false, dateCreated: "Jan 16, 2026 09:00 AM", firstYearAudit: false },
   { id: "COM-INPROGRESS-Dec312024", client: "Riverstone Capital", type: "Compilation (COM)", yearEnd: "Dec 31, 2024", team: "View Assignees", status: "In Progress", statusVariant: "inProgress", hasRF: true, dateCreated: "Jan 10, 2026 09:00 AM", firstYearAudit: false },
 ];
 
@@ -47,7 +51,7 @@ function seedDemoEngagementMeta() {
     { id: 'tm-staff', role: 'Staff / Assistant', name: 'Sarah Chen', email: 'sarahc@countable.co', title: 'Staff Auditor', hourlyRate: '65.00', timeAllocation: '20' },
   ]);
 
-  const seeds: Record<string, { dataSource: 'csv' | 'source'; sourceProvider?: 'xero' | 'quickbooks'; sourceYearsAvailable?: number; sourceYears?: number; sourceRollForward?: boolean; periodType?: 'stub' | 'full' | 'fyoChain2' | 'full2026' | 'full2025'; firstYearOfOperations?: boolean; yearDataSources?: EngagementMeta['yearDataSources']; yearSourceProviders?: EngagementMeta['yearSourceProviders']; priorYearSources?: EngagementMeta['priorYearSources']; sourceConnectionId?: string }> = {
+  const seeds: Record<string, { dataSource: 'csv' | 'source'; sourceProvider?: 'xero' | 'quickbooks'; sourceYearsAvailable?: number; sourceYears?: number; sourceRollForward?: boolean; periodType?: 'stub' | 'full' | 'fyoChain2' | 'full2026' | 'full2025'; firstYearOfOperations?: boolean; yearDataSources?: EngagementMeta['yearDataSources']; yearSourceProviders?: EngagementMeta['yearSourceProviders']; priorYearSources?: EngagementMeta['priorYearSources']; sourceConnectionId?: string; demoEmptyYears?: EngagementMeta['demoEmptyYears'] }> = {
     'COM-NEW-Dec312024': { dataSource: 'csv' },
     // Future year end (Dec 31, 2026): CY from QuickBooks Online (pulled as of), PY1 / PY2 CSV with seeded data
     'COM-QB-Dec312026': {
@@ -69,6 +73,26 @@ function seedDemoEngagementMeta() {
       priorYearSources: { py1: 'quickbooks', py2: 'nodata' },
       yearDataSources: { cy: 'source', py1: 'source', py2: 'csv' },
       yearSourceProviders: { cy: 'quickbooks', py1: 'quickbooks' },
+    },
+    // No-data 1: all years from QuickBooks, source returned no TB → "Trial balance data could not be loaded"
+    'COM-SRC-NODATA-Dec312025': {
+      dataSource: 'source', sourceProvider: 'quickbooks', sourceYearsAvailable: 3, sourceYears: 3, periodType: 'full2025',
+      yearDataSources: { cy: 'source', py1: 'source', py2: 'source' },
+      yearSourceProviders: { cy: 'quickbooks', py1: 'quickbooks', py2: 'quickbooks' },
+      demoEmptyYears: { cy: true, py1: true, py2: true },
+    },
+    // No-data 2: all CSV, nothing uploaded → Import-only empty state
+    'COM-CSV-NODATA-Dec312025': {
+      dataSource: 'csv', periodType: 'full2025',
+      yearDataSources: { cy: 'csv', py1: 'csv', py2: 'csv' },
+      demoEmptyYears: { cy: true, py1: true, py2: true },
+    },
+    // No-data 3: CY from QuickBooks returned nothing, PY1 / PY2 CSV have data → grid with CY 0 values
+    'COM-CY-NODATA-Dec312025': {
+      dataSource: 'source', sourceProvider: 'quickbooks', sourceYearsAvailable: 3, sourceYears: 1, periodType: 'full2025',
+      yearDataSources: { cy: 'source', py1: 'csv', py2: 'csv' },
+      yearSourceProviders: { cy: 'quickbooks' },
+      demoEmptyYears: { cy: true },
     },
     'COM-INPROGRESS-Dec312024': {
       dataSource: 'source', sourceProvider: 'quickbooks', sourceYearsAvailable: 3, sourceYears: 1, sourceRollForward: true,
@@ -100,6 +124,7 @@ function seedDemoEngagementMeta() {
         if (seed.yearSourceProviders) meta.yearSourceProviders = seed.yearSourceProviders;
       }
       meta.sourceYearsAvailable = seed.sourceYearsAvailable ?? 3;
+      if (seed.demoEmptyYears) meta.demoEmptyYears = seed.demoEmptyYears; else delete meta.demoEmptyYears;
       if (seed.priorYearSources && (neverSaved || !meta.priorYearSources)) meta.priorYearSources = seed.priorYearSources;
       delete (meta as EngagementMeta & { priorYearProvider?: unknown }).priorYearProvider;
       if (!neverSaved) {
@@ -232,6 +257,8 @@ export type EngagementMeta = {
   *  py2 is "nodata" when last year was the entity's First Year of Operations (no year before it). */
  priorYearSources?: { py1: YearSourceKind; py2: YearSourceKind | "nodata" };
  sourceYearsAvailable?: number; // years of data available in the source (demo)
+ /** Demo: years with no TB data (CSV not uploaded, or the source returned nothing). Overrides seeded demo data. */
+ demoEmptyYears?: { cy?: boolean; py1?: boolean; py2?: boolean };
  sourceProvider?: "xero" | "quickbooks" | "sage"; // which accounting source the engagement is linked to
  teamMembers?: {
    id: string;

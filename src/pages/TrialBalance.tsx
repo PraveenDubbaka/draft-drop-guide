@@ -72,6 +72,7 @@ import {
  CloudUpload,
  Plug,
  Lock,
+ DatabaseZap,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -384,7 +385,9 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  // A year has TB data when: the engagement is a seeded demo, the year is set to Source,
  // or a TB was uploaded for that year. CSV years with no upload stay blank.
  const isSeededEngagement = !!engagementId && SEED_ENGAGEMENTS.some(s => s.id === engagementId);
- const yearHasData = (y: TbYear, i: number) => tbYearHasData({
+ // Demo no-data years: CSV not uploaded yet, or the source returned no TB (an upload still fills a CSV year)
+ const demoEmpty = srcMeta.demoEmptyYears ?? {};
+ const yearHasData = (y: TbYear, i: number) => !(demoEmpty[y] && !uploadedYears[y]) && tbYearHasData({
   isSeeded: isSeededEngagement,
   isSource: yearTabs[i].isSource || srcMeta.yearDataSources?.[y] === "source",
   uploaded: uploadedYears[y],
@@ -401,6 +404,8 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  const activeYearIdx = (["cy", "py1", "py2"] as TbYear[]).indexOf(activeYearTab);
  const activeYearEditable = !yearIsSource(activeYearTab, activeYearIdx);
  const cyIsSource = yearIsSource("cy", 0);
+ // CY set to Source but no data was returned: show 0 values in the grid (no warning)
+ const cyEmpty = cyIsSource ? <span className="text-foreground">{formatNumber(0)}</span> : dash;
  const canDelete = !cyIsSource && activeYearEditable;
  const yearProviderName = (y: TbYear) => sourceLabel(srcMeta.yearSourceProviders?.[y] ?? srcMeta.sourceProvider ?? configuredProvider);
  const uploadLocked = (y: TbYear, i: number) => pyLockedRf(i) || yearIsSource(y, i);
@@ -417,9 +422,9 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
   // Engagements with no data in any year (all CSV, nothing uploaded) land directly on the Import screen — any status
  const [importDismissed, setImportDismissed] = useState(false);
  useEffect(() => { setImportDismissed(false); }, [engagementId]);
- const landOnImport = allYearsBlank && !importDismissed;
- const showImportView = showImport || landOnImport;
- const canLeaveImport = !allYearsBlank;
+ // No-data engagements show the empty state card (Source: message only; CSV: Import) instead of landing on Import
+ const showImportView = showImport;
+ const canLeaveImport = true; // the empty-state card is always there to return to
  const leaveImport = () => { if (!canLeaveImport) return; setShowImport(false); setImportDismissed(true); };
  // New → In Progress the first time TB data is loaded from an active source connection (seeded demos excluded)
  const pullsFromSource = isSourceLinked && !isExternallyDisconnected && yearTabs.some((t, i) => isYearSource(t.id, i));
@@ -614,11 +619,20 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  </div>
  {/* Content */}
  <div className="flex-1 overflow-auto flex items-center justify-center p-6">
- <div className="bg-card border border-border rounded-xl p-10 max-w-2xl w-full text-center shadow-sm">
+ {cyIsSource ? (
+ /* Source engagement: the source returned no TB — message only, no import option */
+ <div className="bg-card border border-border rounded-xl p-10 max-w-lg w-full text-center shadow-sm">
+ <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-primary/10 flex items-center justify-center">
+ <DatabaseZap className="h-7 w-7 text-primary" />
+ </div>
+ <p className="text-base font-semibold text-foreground">Trial balance data could not be loaded</p>
+ </div>
+ ) : (
+ /* CSV engagement: Import only */
+ <div className="bg-card border border-border rounded-xl p-10 max-w-md w-full text-center shadow-sm">
  <p className="text-base font-semibold text-foreground mb-1">No Trial Balance Data Found</p>
  <p className="text-sm text-muted-foreground mb-8">Please Retrieve Data Using One of the Options</p>
- <div className="flex items-stretch gap-6 justify-center">
- {/* Import CSV/Excel/PDF */}
+ <div className="flex items-stretch justify-center">
  <div className="flex-1 max-w-xs flex flex-col items-center gap-3 bg-muted/40 border border-border rounded-xl p-6">
  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
  <CloudUpload className="h-7 w-7 text-primary" />
@@ -629,20 +643,9 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  <Upload className="h-4 w-4" /> Import
  </Button>
  </div>
- <div className="flex items-center text-sm font-medium text-muted-foreground">OR</div>
- {/* Accounting software */}
- <div className="flex-1 max-w-xs flex flex-col items-center gap-3 bg-muted/40 border border-border rounded-xl p-6">
- <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
- <Plug className="h-7 w-7 text-primary" />
- </div>
- <p className="text-sm font-semibold text-foreground">Integrate with Accounting Software</p>
- <p className="text-xs text-muted-foreground text-center">Set a year's data source to your accounting software in Edit Engagement.</p>
- <Button size="sm" variant="outline" className="mt-auto gap-1.5" onClick={() => navigate(`/engagements/${engagementId}/edit`)}>
- <Plug className="h-4 w-4" /> Change Data Source
- </Button>
  </div>
  </div>
- </div>
+ )}
  </div>
  </div>
  </Layout>
@@ -1168,13 +1171,13 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
   </span>
   ) : row.description}
  </td>
- <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(row.original)}</td>
+ <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(row.original)}</td>
  <td className="px-6 py-2 text-right whitespace-nowrap">
- {cyBlank ? dash : <button onClick={() => { setSelectedAdjRow({ accNo: row.accNo, description: row.description }); setAdjModalOpen(true); }} className="text-link font-medium hover:underline focus:outline-none">
+ {cyBlank ? cyEmpty : <button onClick={() => { setSelectedAdjRow({ accNo: row.accNo, description: row.description }); setAdjModalOpen(true); }} className="text-link font-medium hover:underline focus:outline-none">
    {formatNumber(row.adj)}
  </button>}
  </td>
- <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(row.final)}</td>
+ <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(row.final)}</td>
  {visibleYearCount >= 2 && <>
  <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{py1Blank ? dash : formatNumber(row.py1)}</td>
  <td className="px-6 py-2 text-right text-foreground whitespace-nowrap">{cyBlank || py1Blank ? dash : row.changePct}</td>
@@ -1204,9 +1207,9 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  {/* Totals row */}
  <tr className="bg-muted border-t border-border">
  <td className="px-6 py-2" colSpan={5}></td>
- <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(totals.original)}</td>
- <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(totals.adj)}</td>
- <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(totals.final)}</td>
+ <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(totals.original)}</td>
+ <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(totals.adj)}</td>
+ <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(totals.final)}</td>
  {visibleYearCount >= 2 && <>
  <td className="px-6 py-2 text-right font-semibold text-foreground whitespace-nowrap">{py1Blank ? dash : formatNumber(totals.py1)}</td>
  <td className="px-6 py-2"></td>
@@ -1219,9 +1222,9 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  <tr className="bg-muted border-t border-border">
  <td className="px-6 py-2" colSpan={4}></td>
  <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">Net Income (loss)</td>
- <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(netIncome.original)}</td>
- <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(netIncome.adj)}</td>
- <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? dash : formatNumber(netIncome.final)}</td>
+ <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(netIncome.original)}</td>
+ <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(netIncome.adj)}</td>
+ <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{cyBlank ? cyEmpty : formatNumber(netIncome.final)}</td>
  {visibleYearCount >= 2 && <>
  <td className="px-6 py-2 text-right font-bold text-foreground whitespace-nowrap">{py1Blank ? dash : formatNumber(netIncome.py1)}</td>
  <td className="px-6 py-2"></td>
