@@ -73,6 +73,8 @@ import {
  Plug,
  Lock,
  DatabaseZap,
+ FolderOpen,
+ FileInput,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -617,35 +619,33 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  </div>
  </div>
  </div>
- {/* Content */}
- <div className="flex-1 overflow-auto flex items-center justify-center p-6">
+ {/* Content — matches prod: bordered panel with a flat, centered card */}
+ <div className="flex-1 min-h-0 p-4 flex">
+ <div className="flex-1 border border-border rounded-lg bg-card overflow-auto flex items-center justify-center p-6">
  {cyIsSource ? (
  /* Source engagement: the source returned no TB — message only, no import option */
- <div className="bg-card border border-border rounded-xl p-10 max-w-lg w-full text-center shadow-sm">
- <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-primary/10 flex items-center justify-center">
- <DatabaseZap className="h-7 w-7 text-primary" />
+ <div className="border border-border rounded-md bg-card px-16 py-10 max-w-2xl w-full flex flex-col items-center text-center">
+ <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
+ <DatabaseZap className="h-6 w-6 text-muted-foreground" />
  </div>
- <p className="text-base font-semibold text-foreground">Trial balance data could not be loaded</p>
+ <p className="text-sm font-semibold text-foreground">Trial balance data could not be loaded</p>
  </div>
  ) : (
  /* CSV engagement: Import only */
- <div className="bg-card border border-border rounded-xl p-10 max-w-md w-full text-center shadow-sm">
- <p className="text-base font-semibold text-foreground mb-1">No Trial Balance Data Found</p>
- <p className="text-sm text-muted-foreground mb-8">Please Import Data to Continue</p>
- <div className="flex items-stretch justify-center">
- <div className="flex-1 max-w-xs flex flex-col items-center gap-3 bg-muted/40 border border-border rounded-xl p-6">
- <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
- <CloudUpload className="h-7 w-7 text-primary" />
+ <div className="border border-border rounded-md bg-card px-16 py-10 max-w-2xl w-full flex flex-col items-center text-center">
+ <p className="text-sm font-semibold text-foreground">No Trial Balance Data Found</p>
+ <p className="text-sm font-semibold text-foreground mt-4 mb-6">Please Import Data to Continue</p>
+ <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
+ <FolderOpen className="h-6 w-6 text-muted-foreground" />
  </div>
  <p className="text-sm font-semibold text-foreground">Import Data from CSV/Excel/PDF</p>
- <p className="text-xs text-muted-foreground text-center">Choose and import the respective file to effortlessly bring in all data with a single click</p>
- <Button size="sm" className="mt-auto gap-1.5" onClick={() => setShowImport(true)}>
- <Upload className="h-4 w-4" /> Import
+ <p className="text-sm text-foreground mt-1 max-w-[360px]">Choose and import the respective file to effortlessly bring in all data with a single click</p>
+ <Button size="sm" className="mt-3 h-8 gap-1.5" onClick={() => setShowImport(true)}>
+ <FileInput className="h-4 w-4" /> Import
  </Button>
  </div>
- </div>
- </div>
  )}
+ </div>
  </div>
  </div>
  </Layout>
