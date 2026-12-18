@@ -550,7 +550,7 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  if (!showImportView && allYearsBlank) {
  return (
  <Layout title="Engagements" headerContent={trialBalanceBreadcrumb}>
- <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+ <div className="h-full flex-1 flex flex-col min-w-0 overflow-hidden">
  {/* Level-1 sticky header — matches loaded TB */}
  <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-1.5 border-b border-border bg-gradient-to-r from-card via-card to-secondary/20">
  <div className="flex items-center gap-2">
@@ -631,7 +631,7 @@ const confirmRefresh = (years: "cy" | "py1" | "py2" | "all") => {
  /* CSV engagement: Import only */
  <div className="bg-card border border-border rounded-xl p-10 max-w-md w-full text-center shadow-sm">
  <p className="text-base font-semibold text-foreground mb-1">No Trial Balance Data Found</p>
- <p className="text-sm text-muted-foreground mb-8">Please Retrieve Data Using One of the Options</p>
+ <p className="text-sm text-muted-foreground mb-8">Please Import Data to Continue</p>
  <div className="flex items-stretch justify-center">
  <div className="flex-1 max-w-xs flex flex-col items-center gap-3 bg-muted/40 border border-border rounded-xl p-6">
  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
